@@ -1,4 +1,3 @@
-"use client";
 import { NextResponse } from "next/server";
 import { ensureDb, Integration } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
@@ -20,8 +19,8 @@ export async function GET(_req: Request, ctx: RouteContext) {
   const integration = await Integration.findOne({
     where: {
       organizationId: user.organizationId,
-      provider,
-    },
+      provider
+    }
   });
 
   return NextResponse.json({ integration });
@@ -41,14 +40,16 @@ export async function POST(req: Request, ctx: RouteContext) {
   const existing = await Integration.findOne({
     where: {
       organizationId: user.organizationId,
-      provider,
-    },
+      provider
+    }
   });
+
+  const config = (body as any).config ?? {};
 
   if (existing) {
     await existing.update({
-      config: (body as any).config ?? existing.get("config"),
-      status: "ACTIVE",
+      config,
+      status: "ACTIVE"
     });
 
     return NextResponse.json({ integration: existing });
@@ -58,7 +59,7 @@ export async function POST(req: Request, ctx: RouteContext) {
     organizationId: user.organizationId,
     provider,
     status: "ACTIVE",
-    config: (body as any).config ?? {},
+    config
   });
 
   return NextResponse.json({ integration });
@@ -76,3 +77,4 @@ function mapToEnum(provider: string) {
       throw new Error("Provider inválido");
   }
 }
+
