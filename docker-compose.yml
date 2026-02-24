@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: compliance_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgresUser123
+      POSTGRES_PASSWORD: postgresPass123
+      POSTGRES_DB: compliance
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  web:
+    build: .
+    container_name: compliance_web
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://postgresUser123:postgresPass123@db:5432/compliance
+      SESSION_COOKIE_NAME: compliance_session
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+
+volumes:
+  db_data:
